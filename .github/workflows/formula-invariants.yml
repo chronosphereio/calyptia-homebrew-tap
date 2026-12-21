@@ -1,0 +1,53 @@
+name: Formula invariants
+
+# Every formula must point at a published chronosphereio/calyptia-cli release with
+# matching hashes. GoReleaser opens a formula PR for every backend tag, but the CLI
+# release only exists once a product release has run, so merging early breaks
+# `brew install calyptia` with a 404 (3.120.0, 3.122.0 and 3.151.0 all shipped that way).
+#
+# On a pull request this checks the formulae it changes plus calyptia.rb and its major alias;
+# mark a draft ready (or re-run the check) once the CLI release exists. On main, daily
+# and by hand it checks every formula, which catches a release deleted after the fact.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  merge_group:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 15 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-formulae:
+    name: Check formulae
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+
+      - name: Check formulae against calyptia-cli releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            if [[ ${#BASE_SHA} -eq 0 ]]; then
+              echo "::error::pull_request event has no base SHA"
+              exit 1
+            fi
+            # Into a file first, so a failing git diff stops the step (process substitution hides it).
+            git diff -z --name-only --diff-filter=AMR "$BASE_SHA"...HEAD -- ':(glob)Formula/*.rb' > "$RUNNER_TEMP/changed"
+            mapfile -d '' -t changed < "$RUNNER_TEMP/changed"
+            python3 .github/scripts/check_formulae.py Formula/calyptia.rb "${changed[@]}"
+          else
+            python3 .github/scripts/check_formulae.py --all
+          fi
