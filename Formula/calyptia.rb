@@ -5,12 +5,12 @@
 class Calyptia < Formula
   desc "Chronosphere Telemetry Pipelines CLI"
   homepage "https://docs.chronosphere.io/pipeline-cli"
-  version "3.152.0"
+  version "3.154.0"
   license "Apache-2.0"
 
   on_macos do
-    url "https://github.com/chronosphereio/calyptia-cli/releases/download/v3.152.0/calyptia-cli_3.152.0_darwin_all.tar.gz"
-    sha256 "4e69ff2eec1901ea9d8387d0616178e2a04abc49baaf1a54f618f220bcbccee3"
+    url "https://github.com/chronosphereio/calyptia-cli/releases/download/v3.154.0/calyptia-cli_3.154.0_darwin_all.tar.gz"
+    sha256 "c964df7ee65150dbfd3428128f3765adbfe83418f6b5e7812ae1f62c4b3524a8"
 
     define_method(:install) do
       bin.install "calyptia"
@@ -19,15 +19,15 @@ class Calyptia < Formula
 
   on_linux do
     if Hardware::CPU.intel? && Hardware::CPU.is_64_bit?
-      url "https://github.com/chronosphereio/calyptia-cli/releases/download/v3.152.0/calyptia-cli_3.152.0_linux_amd64.tar.gz"
-      sha256 "70b0492edca47474a42cea4e09a559112ea3bfea139d1dd25314185c62e37f03"
+      url "https://github.com/chronosphereio/calyptia-cli/releases/download/v3.154.0/calyptia-cli_3.154.0_linux_amd64.tar.gz"
+      sha256 "764f8bdbcaf457a89803c3786cd7f7c365f97daaca3104eafbe60301331a6461"
       define_method(:install) do
         bin.install "calyptia"
       end
     end
     if Hardware::CPU.arm? && Hardware::CPU.is_64_bit?
-      url "https://github.com/chronosphereio/calyptia-cli/releases/download/v3.152.0/calyptia-cli_3.152.0_linux_arm64.tar.gz"
-      sha256 "adb0bc0bb7ec34d372ab18df555d4ebfaf57a1d2acefbc0795f11aeee88871bb"
+      url "https://github.com/chronosphereio/calyptia-cli/releases/download/v3.154.0/calyptia-cli_3.154.0_linux_arm64.tar.gz"
+      sha256 "97213463a8aa01a1788d8b9f40b27b88cef77b6a65dee43bd08d440bda66d3e0"
       define_method(:install) do
         bin.install "calyptia"
       end
